@@ -177,7 +177,7 @@ test('主动想起：他提到那件事时，注入里出现她以前的看法',
   try {
     await mkdir(h.msgsDir, { recursive: true });
     await writeFile(join(h.msgsDir, '2026-11-01.jsonl'),
-      JSON.stringify({ at: Date.now(), openid: '1000000001', name: 'SaYask', text: '适配层到底要不要做' }) + '\n',
+      JSON.stringify({ at: Date.now(), openid: '1000000001', name: '某个用户', text: '适配层到底要不要做' }) + '\n',
       'utf8');
     await h.tools.get('rh_view').execute({ subject: '适配层', view: '不该做，会白白多养一层' });
     const inj = h.handlers.find((x) => x.name === 'system-prompt/assemble');
@@ -196,7 +196,7 @@ test('主动想起：没提到就不提（不刷屏）', async () => {
   try {
     await mkdir(h.msgsDir, { recursive: true });
     await writeFile(join(h.msgsDir, '2026-11-01.jsonl'),
-      JSON.stringify({ at: Date.now(), openid: '1000000001', name: 'SaYask', text: '今天天气不错' }) + '\n',
+      JSON.stringify({ at: Date.now(), openid: '1000000001', name: '某个用户', text: '今天天气不错' }) + '\n',
       'utf8');
     await h.tools.get('rh_view').execute({ subject: '适配层', view: '不该做' });
     const inj = h.handlers.find((x) => x.name === 'system-prompt/assemble');

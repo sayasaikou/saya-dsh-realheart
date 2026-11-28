@@ -10,12 +10,18 @@
 # 命令行匹配用 /proc/<pid>/cmdline 的第一段**完全相等**，不用 pkill -f ——
 # 2026-10-27 那次 pkill -f 把执行它的进程自己也杀了。
 
-FLAG=/home/ubuntu/qqbot/rescue/.reset-request
+# 路径与账号一律从环境读（2026-11-28：原来写死成部署机上的绝对路径和某个 QQ 号，
+# 那是"这台机器专用"，进公开仓库既暴露部署结构、换台机器也不能用）。
+# 装的时候由 install.sh 写进 /etc/default/qq-rescue（或在 crontab 里 export）。
+RESCUE_DIR="${QQ_RESCUE_DIR:-$HOME/qqbot/rescue}"
+RUNDIR="${QQ_RUNDIR:-$HOME/napcatrun}"
+FLAG="$RESCUE_DIR/.reset-request"
 RUNNING=$FLAG.running
-LOG=/home/ubuntu/qqbot/rescue/reset.log
-LAUNCHER=/home/ubuntu/napcatrun/launcher.sh
-RUNDIR=/home/ubuntu/napcatrun
-UIN=3676939737
+LOG="$RESCUE_DIR/reset.log"
+LAUNCHER="${QQ_LAUNCHER:-$RUNDIR/launcher.sh}"
+UIN="${QQ_UIN:?需要设置 QQ_UIN（要重启的那个号的 QQ）}"
+
+[ -d "$RESCUE_DIR" ] || { echo "qq-rescue-watch: 找不到 $RESCUE_DIR（设置 QQ_RESCUE_DIR）" >&2; exit 1; }
 
 [ -f "$FLAG" ] || exit 0
 mv "$FLAG" "$RUNNING" 2>/dev/null || exit 0

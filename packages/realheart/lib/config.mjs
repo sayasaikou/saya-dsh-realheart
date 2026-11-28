@@ -219,6 +219,10 @@ export const DEFAULTS = {
   moodMaxHours: 20,
   // 超过这个小时数还低浓度的，算「长期底色」而不是「当下的调子」（默认 72）
   moodBaselineHours: 72,
+  // 2026-11-28：识别「自己这一侧发的话」用的名字标记。
+  // 为什么要可配：过滤历史消息时得把"我们几个说的"和"他说的"分开，
+  // 而名字是部署方自己的事，不该写死在代码里（公开仓库里也不该出现）。
+  selfNameMarks: ['肥鱼'],
   moodAskWindows: '10:00-12:00,21:00-23:30',
   moodBehavior: true,
   promptFree: '',

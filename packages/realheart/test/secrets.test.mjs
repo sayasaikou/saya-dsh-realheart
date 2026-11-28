@@ -13,7 +13,7 @@ import assert from 'node:assert/strict';
 import { maskSecret, pageHint, whereSecret, findSecretLeak } from '../lib/secrets.mjs';
 
 // 真的 secret 是 randomBytes(24).toString('hex')，48 位
-const SECRET = 'a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718';
+const SECRET = '0'.repeat(48);   // 一眼是占位的假口令，不是真凭据
 
 test('打码：地址里的口令变成 <口令>', () => {
   const url = `http://127.0.0.1:8098/${SECRET}/`;

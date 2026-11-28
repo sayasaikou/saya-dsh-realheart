@@ -3539,7 +3539,7 @@ const ROUND_MARK = '[本轮消息]';
    * ⚠️ 噪音必须剥：msgs 里混着 time-context 采样行、dsh-napcat 注入的
    *    「[另一处的近况…] [本轮消息]」前缀。不剥，她会读到「Time sampled while preparing…」。
    * 🔴 **说话人必须分**（2026-11-04 部署后第一眼就抓到的）：msgs 里同样落着**两条肥鱼
-   *    自己发的话**，name 写着「蓝色大肥鱼」/「蓝色小肥鱼」。不过滤的话，这段会变成
+   *    自己这一侧发的话**，name 写着我们自己的昵称。不过滤的话，这段会变成
    *    「他今天最后跟你说的话：原文对得上，没编…」—— 那是别的 agent 说的，不是他。
    *    他这台一共三个人在说话，所以判据就是名字里带不带「肥鱼」。
    */
@@ -3573,7 +3573,8 @@ const ROUND_MARK = '[本轮消息]';
       // 两条肥鱼自己说的话不算「他说的」
       const name = String(row?.name || '').trim();
       const rawText = String(row?.text || '');
-      if (name.includes('肥鱼') || /\[(蓝色大肥鱼|蓝色小肥鱼)\]/.test(rawText)) continue;
+      const marks = Array.isArray(cfg.selfNameMarks) && cfg.selfNameMarks.length ? cfg.selfNameMarks : [];
+      if (marks.some((m) => m && name.includes(m)) || marks.some((m) => m && rawText.includes(m))) continue;
       const text = stripLead(rawText);
       if (!text || text.length < 2 || NOISE.test(text)) continue;
       out.push(text.replace(/\s+/g, ' '));

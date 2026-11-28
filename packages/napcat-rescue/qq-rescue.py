@@ -157,7 +157,7 @@ def _sendable():
     """真发一条消息，问出「到底还能不能发」。
 
     🔴 2026-11-04 19:06 实测，这是页面那层最缺的判据：
-       get_login_info 返回 user_id:3676939737、get_status 返回 online:true good:true，
+       get_login_info 返回一个 user_id、get_status 返回 online:true good:true，
        而 send_private_msg 返回 {"result":1006514,"errMsg":"网络连接异常!"}。
        静默踢人时 NapCat 自己不知道，run.log 里连一行 KickedOffLine 都不写 ——
        所以「NapCat 说自己在线」这件事根本不能当判据用。

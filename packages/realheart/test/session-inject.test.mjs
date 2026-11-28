@@ -224,7 +224,7 @@ test('自由时间：带上今天最后聊到的几句，噪音剥掉', async ()
     { at: iso(29), role: 'assistant', sessionId: 'napcat-private-1', name: null, text: '好，我重启。等你回来。' },
     { at: iso(10), role: 'user', sessionId: 'napcat-private-1', name: null, text: '还有要做的吗？' },
     // 「以我的回应为锚」：没有回应收尾的那句不会被当成「聊到过的」，所以给它配一条
-    { at: iso(9), role: 'assistant', sessionId: 'napcat-private-1', name: '蓝色大肥鱼', text: '没什么了，你去睡吧。' },
+    { at: iso(9), role: 'assistant', sessionId: 'napcat-private-1', name: '某个昵称', text: '没什么了，你去睡吧。' },
   ].map((r) => JSON.stringify(r)).join('\n') + '\n', 'utf8');
   const h = makeCtx();
   apply(h.ctx, { stateDir, historyDir, servePage: false, freeTime: false, announceOnInstall: false });

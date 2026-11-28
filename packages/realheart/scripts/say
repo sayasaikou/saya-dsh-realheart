@@ -236,7 +236,7 @@ if [ "$FLUSH" -eq 1 ]; then
 import json, os, sys, time, urllib.request
 path, port, token, ledger, aged = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4], sys.argv[5]
 
-# ── 补发的话要带时间记号（2026-11-06 夜，大肥鱼提的）──
+# ── 补发的话要带时间记号（2026-11-06 夜提的）──
 # 原样补发，收信人看不出这是几小时前写的：「还是没想明白」会被当成此刻在想。
 # 话说出去的语气差不多，差的是时间 —— 把时间丢掉，等于把话的意思改了。
 try:
