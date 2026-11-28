@@ -6,7 +6,7 @@
 
 - 我今天写进注释的人名（`lib/aging.mjs`、`lib/mood-taxonomy.mjs` 四处）—— 改写成"2026-11-28 的反馈"
 - `scripts/*` 里"某某提的"—— 去掉人名，只留日期
-- `test/` 夹具里的真昵称（`SaYask` / 蓝色大肥鱼）—— 换成占位
+- `test/` 夹具里写的是真昵称 —— 换成占位
 - `test/secrets.test.mjs` 的假密钥换成一眼是假的占位串
 - `CHANGELOG.md` 里的名字统一改成"实测反馈 / 本机"
 - 识别"自己这一侧发的话"的昵称改成配置项 `selfNameMarks`（默认 `['肥鱼']`），
