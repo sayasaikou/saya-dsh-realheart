@@ -135,6 +135,14 @@ function briefArr(a) {
  */
 function fill(tpl, vars) {
   if (typeof tpl !== 'string') return tpl;
+  // 整值替换（模板就是这个占位符本身）**保留类型**：数组还是数组。
+  // 2026-12-01：`bodyExtra: { image: "{{image}}" }` 走的就是这条路 ——
+  // 不保类型的话，多参考图在拼模板这一步就被拍成字符串了，后面再怎么内联都晚了。
+  const whole = /^\{\{\s*([a-zA-Z0-9_]+)\s*\}\}$/.exec(String(tpl).trim());
+  if (whole) {
+    const w = vars[whole[1]];
+    return w == null ? '' : w;
+  }
   return tpl.replace(/\{\{\s*([a-zA-Z0-9_]+)\s*\}\}/g, (_, k) => {
     const v = vars[k];
     if (v == null) return '';

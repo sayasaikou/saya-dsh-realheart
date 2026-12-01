@@ -28,10 +28,18 @@ const sandbox = {};
 new Function('sandbox', `${extract('briefArr')}\n${extract('fill')}\nsandbox.fill = fill;`)(sandbox);
 const { fill } = sandbox;
 
-test('数组传进模板：明确报错，而不是拼成逗号串', () => {
+test('整值替换保留类型：数组还是数组（多参考图靠这条活下来）', () => {
+  const arr = ['file:/a/立绘.jpeg', 'file:/b/三视图.png'];
+  assert.deepEqual(fill('{{image}}', { image: arr }), arr, '整值替换把数组拍成了字符串');
+  assert.deepEqual(fill('  {{image}}  ', { image: arr }), arr, '前后有空格也该按整值处理');
+  assert.equal(fill('{{image}}', { image: 'file:/a.png' }), 'file:/a.png');
+  assert.equal(fill('{{image}}', { image: null }), '');
+});
+
+test('夹在文字里的数组：明确报错，而不是拼成逗号串', () => {
   const vars = { image: ['file:/a/立绘.jpeg', 'file:/b/三视图.png'] };
   assert.throws(
-    () => fill('{{image}}', vars),
+    () => fill('参考这张：{{image}}', vars),
     (e) => {
       assert.match(e.message, /只接受一个值/, '没说清是形状问题：' + e.message);
       assert.match(e.message, /2 个/, '没报个数：' + e.message);
