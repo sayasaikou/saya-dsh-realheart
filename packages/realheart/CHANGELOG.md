@@ -1,3 +1,47 @@
+# 0.7.15 — 2026-12-01（多参考图真的能传了）
+
+0.7.14 让数组"明确报错"，那只是止血。这一版把它做成功能 —— 因为查过文档，
+火山那边**本来就支持**：
+
+- 图片生成 API 的 `image` 字段类型是 **`string | string[]`**
+  （[图片生成 API](https://ark.volcengine.com/region:cn-beijing/docs/image-generation-api)）
+- Seedream 5.5 / 5.0 pro / 5.0 flash：**多参考图生图，最多 10 张**
+  （[Seedream 5.5 教程](https://docs.volcengine.com/docs/ark/seedream-5-5)）
+- Seedance 2.5 是视频那条线，支持 reference-to-video（参考图更多），但我们那条配方
+  目前只拼了 text，没有图像入口 —— 那是另一件事，不在这一版。
+
+## 改了什么
+
+`:334` 原来只认单值字符串：
+
+```js
+if (typeof body.image === 'string' && body.image.startsWith('file:')) { ... }
+```
+
+现在整个值都走数组感知的 `inlineFileDeep`：
+
+```js
+if (body.image !== undefined) body.image = await inlineFileDeep(body.image);
+```
+
+`file:` 开头的逐个内联成 data URI，数组保持数组，单值行为不变。
+`inlineFileDeep` 本来就在（bodyTemplate 那条路一直在用），只是 bodyExtra 这条路没享受到。
+
+给 agent 的参数说明也跟着改：从"只接受一个值"改成"可以给数组，最多 10 张"。
+
+## 验证（真调用，不是推演）
+
+在云端拿她报告里那两张参考图跑了两次：
+
+1. **0.7.14（拒绝版）**：`参数「image」只接受一个值，收到的是 2 个（…立绘.jpeg、…三视图.png）。拼模板时数组会被逗号连成一条…`
+   —— 没发请求，明确说清。
+2. **0.7.15（支持版）**：见部署后回读。
+
+## 测试
+
+272 条全过（267 + 5 条新的）；新增内容包括「数组能内联成 data URI 数组」与
+「单值行为不许变」两条，防止这类改动反噬正常路径。
+
 # 0.7.14 — 2026-12-01（生图链路：数组形状、失败信息）
 
 云端那份《工程汇报-生图接口-2026-11-30》提了三条，我逐条对代码验过

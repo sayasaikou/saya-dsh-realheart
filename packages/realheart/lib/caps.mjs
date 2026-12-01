@@ -382,8 +382,14 @@ export async function runCapability(rec, params = {}, opts = {}) {
         ...(rec.bodyExtra || {}),
       }, vars);
     // 本机参考图：file: 前缀转内联 data URI（外部接口只认 http / data 串）
-    if (typeof body.image === 'string' && body.image.startsWith('file:')) {
-      body.image = await inlineFileAsDataUri(body.image.slice(5));
+    //
+    // 2026-12-01：这里原来只认**单值字符串** —— 传数组时整条路径被 String() 拼成 "a,b"
+    // 再去读文件，报 ENOENT。查过官方文档：`image` 的类型是 `string | string[]`，
+    // Seedream 5.5 / 5.0 pro / 5.0 flash 的「多参考图生图」最多收 10 张
+    // （https://ark.volcengine.com/region:cn-beijing/docs/image-generation-api）。
+    // 所以数组是**合法形状**，该做的是逐个内联，不是拒绝 —— 拒绝留给模板表达不了的地方。
+    if (body.image !== undefined) {
+      body.image = await inlineFileDeep(body.image);
     }
     if (rec.bodyTemplate) body = await inlineFileDeep(body);
     // bodyExtra 声明的键，用户没传就别把空串发出去（服务端会 400）
@@ -676,8 +682,9 @@ export function paramHints(rec) {
     if (form === 'sync-generate') {
       add('prompt', '必填 —— 画什么（主体 + 场景 + 风格）');
       add('size', '可选 —— 尺寸，默认 ' + JSON.stringify(rec?.defaults?.size ?? '1024x1024'));
-      add('image', '可选 —— 参考图（http 地址、data:image/…;base64，或 file:/本机/路径.png）；'
-        + '给了就按图改画。**只接受一个值**：这是单值字段，传数组会被拒（要两张就分两次调用）');
+      add('image', '可选 —— 参考图（http 地址、data:image/…;base64，或 file:/本机/路径.png）；给了就按图改画。'
+        + '**可以给数组**：Seedream 5.5/5.0 支持多参考图生图（最多 10 张），'
+        + 'file: 开头的会逐个内联成 data URI。数组只在正文模板里表达不了（那种配方会明确报错）');
     } else if (form === 'async-task') {
       add('prompt', '必填 —— 拍什么（主体 + 动作 + 主机位）');
       add('ratio', '可选 —— 画面比例，如 "16:9" / "9:16"');

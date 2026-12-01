@@ -95,3 +95,29 @@ test('失败信息：内容审核要给出中文解释，别让 agent 当网络�
   // 401 有自己的一句
   assert.match(httpFail({}, { status: 401, text: '' }), /鉴权/);
 });
+
+test('数组参考图会逐个内联成 data URI 数组（0.7.15 起这是功能不是错误）', async () => {
+  // inlineFileDeep 是内部函数，同样从源码里抠出来求值：数组要保持数组，元素各自内联
+  const { readFileSync } = await import('node:fs');
+  const { fileURLToPath } = await import('node:url');
+  const { dirname, join } = await import('node:path');
+  const HERE = dirname(fileURLToPath(import.meta.url));
+  const src = readFileSync(join(HERE, '..', 'lib', 'caps.mjs'), 'utf8');
+  const i = src.indexOf('async function inlineFileDeep(');
+  const j = src.indexOf('\n}', i);
+  const body = src.slice(i, j + 2);
+
+  // 造一个假的 inlineFileAsDataUri：只认 file: 前缀，返回可辨认的串
+  const sandbox = { inlineFileAsDataUri: async (p) => 'data:image/x;base64,' + p };
+  new Function('sandbox', `const inlineFileAsDataUri = sandbox.inlineFileAsDataUri;\n${body}\nsandbox.inlineFileDeep = inlineFileDeep;`)(sandbox);
+  const { inlineFileDeep } = sandbox;
+
+  assert.deepEqual(
+    await inlineFileDeep(['file:/a.jpeg', 'file:/b.png']),
+    ['data:image/x;base64,/a.jpeg', 'data:image/x;base64,/b.png'],
+    '数组没有逐个内联',
+  );
+  assert.equal(await inlineFileDeep('file:/a.jpeg'), 'data:image/x;base64,/a.jpeg', '单值行为变了');
+  assert.equal(await inlineFileDeep('https://x/y.png'), 'https://x/y.png', 'http 地址不该被动');
+  assert.deepEqual(await inlineFileDeep({ k: ['file:/a'] }), { k: ['data:image/x;base64,/a'] }, '嵌套结构没处理');
+});
