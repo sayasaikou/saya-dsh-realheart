@@ -72,6 +72,8 @@ export const Config = Schema.object({
   moodMaxHours: Schema.number().min(1).max(720).default(DEFAULTS.moodMaxHours).volatile(),
   moodBaselineHours: Schema.number().min(1).max(2160).default(DEFAULTS.moodBaselineHours).volatile(),
   selfNameMarks: Schema.array(Schema.string()).default(DEFAULTS.selfNameMarks).volatile(),
+  stylePack: Schema.union(['off', 'answer', 'creative', 'chat']).default(DEFAULTS.stylePack).volatile(),
+  stylePackText: Schema.string().default(DEFAULTS.stylePackText).volatile(),
   moodAskWindows: Schema.string().default(DEFAULTS.moodAskWindows).volatile(),
   moodBehavior: Schema.boolean().default(DEFAULTS.moodBehavior).volatile(),
   promptFree: Schema.string().default(DEFAULTS.promptFree).volatile(),

@@ -223,6 +223,11 @@ export const DEFAULTS = {
   // 为什么要可配：过滤历史消息时得把"我们几个说的"和"他说的"分开，
   // 而名字是部署方自己的事，不该写死在代码里（公开仓库里也不该出现）。
   selfNameMarks: ['肥鱼'],
+  // 2026-12-02：文风档位。off / answer / creative / chat，或用自己的 stylePackText 覆盖。
+  // 为什么分档：答题场景的问题是清单化+单句成段+伪具体；闲聊场景的问题是记账称重腔。
+  // 拿同一套约束管两头，两头都不对（四组实验实测）。
+  stylePack: 'off',
+  stylePackText: '',
   moodAskWindows: '10:00-12:00,21:00-23:30',
   moodBehavior: true,
   promptFree: '',
@@ -627,6 +632,25 @@ export const FIELD_META = [
       + '默认：20。**这是上限，不是统一阈值**：困 4 小时半衰，8 小时就该问；难过 18 小时半衰，撞到这个上限才问。\n'
       + '影响：调小会让所有族都问得更勤，调大则相反。它不会拦住她说话。',
     ui: { unit: '小时', recommend: '推荐 16~24', brief: '超过这个小时数，注入里会下一道硬要求。', detail: '默认 20 小时。调小会更频繁被要求核对，调大就更松。' },
+  },
+  {
+    key: 'stylePack', region: 'inject', topic: 'C', alias: '文风 八股 语气 档位 风格',
+    label: '文风档位（去八股）',
+    level: 'caution', range: 'off / answer / creative / chat（默认 off）',
+    why: '作用：往注入里加一段文风约束，压掉模型的固定腔调。\n'
+      + '· answer —— 答题/解释：禁清单、禁单句成段、禁每句当金句、禁编造具体数值\n'
+      + '· creative —— 描写/创作：要可感细节，允许画面感，但禁"精确数值冒充真实"\n'
+      + '· chat —— 闲聊：禁记账称重腔（我记下了/比之前的都重）、禁表演深度\n'
+      + '为什么分三档：实测这三个场景的"八股"不是同一个东西，一套管两头都不对。',
+    ui: { brief: '按场景选一档，压掉模型的固定腔调。', detail: '四组×5题×3采样实测：默认输出单句成段占 46%、段末金句占 15%。' },
+  },
+  {
+    key: 'stylePackText', region: 'inject', topic: 'C', alias: '文风 自定义 提示词',
+    label: '自定义文风文本（覆盖档位）',
+    level: 'caution', range: '任意文本，留空 = 用档位',
+    why: '作用：填了就**整段替换**档位文本。\n'
+      + '适用：你自己的场景有特殊要求（比如写公文、写小说）。留空则按 stylePack 走。',
+    ui: { brief: '填了就整段替换档位文本。', detail: '留空则按 stylePack 选的那一档。' },
   },
   {
     key: 'moodBaselineHours', region: 'inject', topic: 'C', alias: '心情 底色 长期 当下 分界',

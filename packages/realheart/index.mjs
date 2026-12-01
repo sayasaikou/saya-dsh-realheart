@@ -38,6 +38,7 @@ import { CATALOG, flattenCatalog, findCatalogModel, buildRecordFromCatalog } fro
 import { behaviorLines, askPlan, parseWindows, minuteOfDay, sameLocalDay, hoursSince } from './lib/mood-behavior.mjs';
 import { composeMoodBehavior, agencyBoundary, isNegativeFamily, classify, refreshHoursFor, effectiveLevel } from './lib/mood-taxonomy.mjs';
 import { splitByAge, ageLabel, nagLine, AGE_RULES } from './lib/aging.mjs';
+import { renderStylePack, PACK_NAMES } from './lib/stylepacks.mjs';
 import { halfLifeOf } from './lib/mood-taxonomy.mjs';
 import { promisify } from 'node:util';
 import {
@@ -2699,6 +2700,13 @@ const ROUND_MARK = '[本轮消息]';
 
         const style = await styleSectionText();
         if (style) parts.push(sec('realheart:style', 895, style));
+        // 文风档位（2026-12-02）：答题/创作/闲聊三档，或自定义。选 off 就不注入。
+        try {
+          const packText = renderStylePack(cfg.stylePack, cfg.stylePackText);
+          if (packText) parts.push(sec('realheart:style-pack', 893, packText));
+        } catch (err) {
+          await noteInjectProblem('realheart:style-pack', err);
+        }
         const pending = await pendingChangeText();
         if (pending) parts.push(sec('realheart:pending-change', 901, pending));
         try {
@@ -2800,6 +2808,7 @@ const ROUND_MARK = '[本轮消息]';
           'realheart:pending',       // 没完的事 —— 变
           'realheart:exp',           // 经历 —— 变
           'realheart:style',         // 调子 —— 偶变
+          'realheart:style-pack',    // 文风档位 —— 偶变
           'realheart:days',          // 这几天 —— 变
           'realheart:mood',          // 心情 —— 变
           'realheart:today',         // 今天 —— 变
@@ -2821,6 +2830,7 @@ const ROUND_MARK = '[本轮消息]';
         const PRIORITY = {
           'realheart:mood': 100,
           'realheart:style': 95,
+          'realheart:style-pack': 86,
           'realheart:admit': 90,
           'realheart:where': 92,
           'realheart:view': 88,
