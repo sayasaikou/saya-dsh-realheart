@@ -351,6 +351,34 @@ export async function runCapability(rec, params = {}, opts = {}) {
 
   const out = { ok: false, kind: rec.cap || '', files: [], text: '', meta: { model: rec.model, ms: 0 } };
 
+  /**
+   * 请求体体积护栏（2026-12-01 实测出来的）。
+   *
+   * 起因：两张参考图 2.0MB + 4.1MB，内联成 data URI 后请求体约 8.2MB，
+   * 调用跑到 177 秒直接 `fetch failed` —— 不是超时，是连接被断，什么都没说。
+   * 随后量了三个点（同一配方、同一端点）：
+   *   · 单张 2.0MB（体约 2.7MB）→ ok，65 秒
+   *   · 单张 4.1MB（体约 5.5MB）→ ok，124 秒
+   *   · 两张共 6.1MB（体约 8.2MB）→ fetch failed，177 秒
+   * 所以阈值定在 **6MB**：宁可当场说清楚，也别让人等三分钟等一个"fetch failed"。
+   */
+  const BODY_LIMIT = 6 * 1024 * 1024;
+  function guardBody(body) {
+    let n = 0;
+    try { n = JSON.stringify(body).length; } catch { return; }
+    if (n <= BODY_LIMIT) return;
+    // 数一下里面有几张 data URI，报错才有用
+    const raw = JSON.stringify(body);
+    const imgs = (raw.match(/data:image\//g) || []).length;
+    throw new Error(
+      `请求体太大：约 ${(n / 1024 / 1024).toFixed(1)} MB${imgs ? `（含 ${imgs} 张内联参考图）` : ''}，`
+      + `超过 ${(BODY_LIMIT / 1024 / 1024).toFixed(0)} MB 会被网关断连（表现是等两三分钟后 \`fetch failed\`，看不出原因）。\n`
+      + '实测：单张 2MB / 4.1MB 都能过，两张 6.1MB 会断。'
+      + '先用本机把图缩小再传（本机有 PIL）：\n'
+      + `  python3 -c "from PIL import Image; im=Image.open('<原图>'); im.thumbnail((1536,1536)); im.convert('RGB').save('<新图>.jpg','JPEG',quality=88)"\n`
+      + `  ${rec.id || '这条配方'} 参考图建议 ≤1536px、JPEG，一张约 0.2MB。`);
+  }
+
   if (form === 'openai-chat') {
     // 2026-11-22：与 sync-generate 同一处病 —— defaults 里声明的键（max_tokens、temperature…）
     // 原来根本进不了 body，只有写进 bodyExtra 的模板才会到。于是「默认 400 字」从来没有生效过，
@@ -365,6 +393,7 @@ export async function runCapability(rec, params = {}, opts = {}) {
         : String(vars.prompt);
       body.messages = [{ role: 'user', content }];
     }
+    guardBody(body);
     const r = await httpJson(rec.endpoint, { method: 'POST', headers, body: JSON.stringify(body) }, timeoutMs);
     if (!r.ok) throw new Error(httpFail(rec, r));
     out.text = String(pick(r.json, rec.resultPath || 'choices.0.message.content') ?? '');
@@ -423,6 +452,7 @@ export async function runCapability(rec, params = {}, opts = {}) {
       out.meta.ms = Date.now() - t0;
       return out;
     }
+    guardBody(payload);
     const r = await httpJson(rec.endpoint, { method: 'POST', headers, body: payload }, timeoutMs);
     if (!r.ok) throw new Error(httpFail(rec, r));
     const url = pick(r.json, rec.resultPath || 'data.0.url');
@@ -450,6 +480,7 @@ export async function runCapability(rec, params = {}, opts = {}) {
         submitBody = await inlineFileDeep(submitBody);
         submitBody = pruneEmpty(submitBody);
       }
+      guardBody(submitBody);
       const sub = await httpJson(rec.endpoint, { method: 'POST', headers, body: JSON.stringify(submitBody) }, timeoutMs);
       if (!sub.ok) throw new Error(`提交失败 HTTP ${sub.status}：${(sub.text || '').slice(0, 300)}`);
       submitJson = sub.json;
