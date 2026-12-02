@@ -33,6 +33,9 @@ test('三档都存在，且每档都同时管住结构、文采、事实三件�
   assert.match(PACKS.human.text, /反应|情绪/, 'human 档没给"可以有反应"的许可');
   assert.match(PACKS.human.text, /信息一条不能少/, 'human 档缺"信息不能少"的边界');
   assert.match(PACKS.human.text, /刻意夸张/, 'human 档缺"别演"的边界');
+  // 与人格规格的兼容性：人格要求多用语尾，这里不能把它读成"禁语气词"
+  assert.match(PACKS.human.text, /语气词照用/, 'human 档没写明"语气词照用"（会被读成禁语尾）');
+  assert.match(PACKS.human.text, /写景、写戏另说/, 'human 档的比喻限制没给创作场景开口子');
 });
 
 test('渲染：off 不注入、选了档位给文本、自定义整段覆盖', () => {
