@@ -14,8 +14,8 @@ import { join } from 'node:path';
 import { renderStylePack, PACKS, PACK_NAMES } from '../lib/stylepacks.mjs';
 
 test('三档都存在，且每档都同时管住结构、文采、事实三件事', () => {
-  assert.deepEqual(PACK_NAMES.sort(), ['answer', 'chat', 'creative', 'off'].sort());
-  for (const name of ['answer', 'creative', 'chat']) {
+  assert.deepEqual(PACK_NAMES.sort(), ['answer', 'chat', 'creative', 'human', 'off'].sort());
+  for (const name of ['answer', 'creative', 'chat', 'human']) {
     const t = PACKS[name].text;
     assert.ok(t.length > 60, name + ' 太短了，压不住');
     assert.match(t, /文风/, name + ' 缺标题');
@@ -29,6 +29,10 @@ test('三档都存在，且每档都同时管住结构、文采、事实三件�
   assert.ok(!PACKS.creative.text.includes('我不确定'), 'creative 档不该要求说不确定（描写题会溢）');
   // chat 要治的是记账称重腔
   assert.match(PACKS.chat.text, /记账|称重|物证/, 'chat 档没治记账腔');
+  // human 档：许可 + 边界都要有（只给许可不给边界，就会演成夸张）
+  assert.match(PACKS.human.text, /反应|情绪/, 'human 档没给"可以有反应"的许可');
+  assert.match(PACKS.human.text, /信息一条不能少/, 'human 档缺"信息不能少"的边界');
+  assert.match(PACKS.human.text, /刻意夸张/, 'human 档缺"别演"的边界');
 });
 
 test('渲染：off 不注入、选了档位给文本、自定义整段覆盖', () => {
